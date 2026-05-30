@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOEIC Listening Part 2 - Luyện Nghe Tương Tác</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif !important;
+        }
+        /* Custom Scrollbar for conversation */
+        .conv-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .conv-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .conv-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #e5e7eb;
+            border-radius: 20px;
+        }
+        .conv-scrollbar::-webkit-scrollbar-thumb:hover {
+            background-color: #d1d5db;
+        }
+        /* Prevent selection during resize */
+        .no-select {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        /* Fade in animation for AI result */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
+    </style>
+</head>
+<body class="h-screen flex flex-col bg-gray-50 overflow-hidden">
+
+    <!-- 1. HEADER CHÍNH -->
+    <header class="bg-[#c2410c] text-white p-5 lg:px-8 flex items-center justify-between shadow-md shrink-0">
+        <div>
+            <h1 id="header-title" class="text-3xl font-bold uppercase tracking-wide">TOEIC SPEAKING PART 2 PRACTICE</h1>
+            <p id="header-subtitle" class="text-orange-100 text-sm tracking-[0.2em] uppercase mt-1 font-medium">SAMPLE ANSWER DICTATION</p>
+        </div>
+        <button class="border-2 border-white/70 hover:border-white hover:bg-white/10 text-white font-semibold py-2 px-6 rounded-full transition-all text-sm tracking-wide">
+            TOEIC: Lesson 10 (Listening 1)
+        </button>
+    </header>
+
+    <!-- 2. THANH ĐIỀU HƯỚNG TABS -->
+    <nav class="bg-white border-b border-gray-200 shadow-sm shrink-0">
+        <div id="tabs-container" class="flex overflow-x-auto py-3 px-4 lg:px-8 gap-3 items-center md:justify-center" style="scrollbar-width: none;">
+            <!-- Tabs will be rendered here by JS -->
+        </div>
+    </nav>
+
+    <!-- 3. KHU VỰC NỘI DUNG CHIA ĐÔI -->
+    <main id="main-container" class="flex-1 flex overflow-hidden relative">
+        
+        <!-- NỬA TRÁI -->
+        <div id="left-panel" class="h-full overflow-y-auto bg-white" style="width: 50%;">
+            <!-- Left content will be rendered here -->
+        </div>
+
+        <!-- THANH KÉO (RESIZER) -->
+        <div id="resizer" class="relative w-5 flex-shrink-0 cursor-col-resize flex flex-col items-center justify-center z-10 group hover:bg-gray-50">
+            <div id="resizer-line" class="absolute inset-y-0 w-[2px] bg-gray-200 transition-colors group-hover:bg-[#5850ec]"></div>
+            <div id="resizer-handle" class="z-10 bg-white border-2 border-gray-300 group-hover:border-[#5850ec] rounded-md h-12 w-6 flex items-center justify-center shadow-sm transition-colors">
+                <svg width="14" height="24" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="group-hover:stroke-[#5850ec] transition-colors" id="resizer-icon">
+                    <path d="M9 18l-6-6 6-6" />
+                    <path d="M15 18l6-6-6-6" />
+                </svg>
+            </div>
+        </div>
+
+        <!-- NỬA PHẢI -->
+        <div id="right-panel" class="h-full overflow-y-auto" style="width: 50%;">
+            <!-- Right content will be rendered here -->
+        </div>
+
+    </main>
+
+    <!-- 4. FOOTER NỘP BÀI TỔNG -->
+    <footer class="bg-white border-t border-gray-200 py-4 px-5 lg:px-8 shrink-0 flex flex-wrap items-center justify-center gap-4 z-20 shadow-[0_-5px_15px_-3px_rgba(0,0,0,0.05)]">
+        <input 
+            id="student-name"
+            type="text" 
+            placeholder="HỌ VÀ TÊN CỦA BẠN..." 
+            class="border border-orange-200 rounded-md px-4 py-2.5 w-[280px] text-[14px] font-medium text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#ea580c] focus:ring-1 focus:ring-[#ea580c] transition-colors"
+        />
+        <button onclick="submitAllWork()" class="bg-[#ea580c] hover:bg-[#c2410c] text-white font-bold text-[14px] px-8 py-2.5 rounded-md shadow-md transition-colors uppercase tracking-wide">
+            Nộp và Chấm điểm
+        </button>
+        <!-- Khu vực hiển thị điểm ở Footer -->
+        <div id="footer-score-display" class="hidden bg-green-50 text-green-700 font-bold text-[15px] px-5 py-2 rounded-md border border-green-200 shadow-sm items-center gap-2 transition-all">
+            ĐIỂM BÀI NÀY: <span id="footer-score-text" class="text-xl text-green-600 ml-1">0/20</span>
+        </div>
+    </footer>
+
+    <!-- NÚT GỌI NOTE Ở RÌA PHẢI -->
+    <button onclick="toggleNotePanel()" class="fixed right-0 top-1/2 -translate-y-1/2 bg-[#5850ec] text-white py-3 px-1.5 rounded-l-lg shadow-md hover:bg-[#4f46e5] hover:pr-3 transition-all duration-300 z-30 flex flex-col items-center gap-2 opacity-60 hover:opacity-100">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span class="font-bold text-[12px] tracking-widest uppercase" style="writing-mode: vertical-rl; transform: rotate(180deg);">Note</span>
+    </button>
+
+    <!-- MÀN MỜ (OVERLAY) ĐỂ ĐÓNG NOTE KHI CLICK RA NGOÀI -->
+    <div id="note-overlay" onclick="toggleNotePanel()" class="fixed inset-0 bg-black/10 z-40 hidden transition-opacity backdrop-blur-[1px] cursor-pointer" title="Nhấn để đóng ghi chú"></div>
+
+    <!-- PANEL GHI CHÚ NOTE -->
+    <div id="note-panel" class="fixed top-0 right-0 h-full w-[350px] bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col border-l border-gray-200">
+        <div class="p-5 bg-[#5850ec] text-white flex justify-between items-center shadow-md">
+            <h3 class="font-bold text-[17px] flex items-center gap-2 tracking-wide uppercase">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                Ghi chú cá nhân
+            </h3>
+            <button type="button" onclick="toggleNotePanel()" class="p-2 -mr-2 rounded-lg hover:bg-white/20 text-white transition-all cursor-pointer relative z-50 shrink-0" title="Đóng ghi chú">
+                <svg class="w-6 h-6 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div class="p-5 flex-1 flex flex-col bg-gray-50">
+            <textarea id="user-notes" class="flex-1 w-full bg-white border border-gray-200 rounded-xl p-4 focus:outline-none focus:border-[#5850ec] focus:ring-1 focus:ring-[#5850ec] resize-none text-[16px] text-gray-700 leading-relaxed shadow-inner" placeholder="Nhập ghi chú nhanh của bạn tại đây... (Ví dụ: Các từ vựng mới nghe được, cấu trúc ngữ pháp cần nhớ). Ghi chú sẽ được tự động lưu lại!"></textarea>
+        </div>
+    </div>
+
+    <!-- 5. MODAL THÔNG BÁO -->
+    <div id="ai-modal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-2xl shadow-xl w-[90%] max-w-lg overflow-hidden flex flex-col">
+            <div class="bg-[#ea580c] p-4 flex justify-between items-center shrink-0">
+                <h3 class="text-white font-bold text-[16px] flex items-center gap-2">Thông báo</h3>
+                <button onclick="closeModal()" class="text-white hover:text-orange-200 transition-colors">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div id="ai-modal-content" class="p-6 text-gray-700 text-[16px] leading-relaxed">
+                <!-- Nội dung thông báo -->
+            </div>
+            <div class="p-4 border-t border-gray-100 flex justify-end shrink-0 bg-gray-50">
+                <button onclick="closeModal()" class="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold rounded-xl transition-colors">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- GLOBAL STATE ---
+        let activeTabId = 'speaking1';
+        let splitRatio = 50;
+
+        // VUI LÒNG DÁN LINK GOOGLE SCRIPT CỦA BẠN VÀO ĐÂY
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwjPnNP2MWI9vx51u-TsyDngswX7i4CM8zTPVzujoHtaN4VPtul7BNxbg3pPUZe6zf_/exec";
+
+        // --- DOM ELEMENTS ---
+        const tabsContainer = document.getElementById('tabs-container');
+        const headerTitle = document.getElementById('header-title');
+        const headerSubtitle = document.getElementById('header-subtitle');
+        const leftPanel = document.getElementById('left-panel');
+        const rightPanel = document.getElementById('right-panel');
+        const resizer = document.getElementById('resizer');
+        const mainContainer = document.getElementById('main-container');
+
+        // --- SHARED LEFT CONTENT ---
+        const sharedLeftContent = `
+                <div class="p-6 bg-white min-h-full">
+                    <div class="mb-6 border-b border-gray-200 pb-3">
+                        <div class="flex items-center text-slate-500 font-bold text-[14px] tracking-wide uppercase">
+                            <div class="w-[4px] h-[18px] bg-[#c2410c] mr-3 rounded-full"></div>
+                            HƯỚNG DẪN BÀI NGHE PART 2
+                        </div>
+                    </div>
+                    <div class="border border-orange-100 bg-[#fffdf8] rounded-2xl p-7 shadow-sm">
+                        <h4 class="font-bold text-gray-900 mb-5 text-[17px]">Bài tập luyện nghe chép chính tả (Dictation) Part 2.</h4>
+                        <ul class="space-y-4 text-gray-600 text-[15.5px]">
+                            <li class="flex items-start">
+                                <span class="w-1.5 h-1.5 rounded-full bg-gray-400 mt-2.5 mr-3 shrink-0"></span>
+                                <span class="leading-relaxed"><strong class="text-[#312e81] font-semibold">Sử dụng thanh phát âm thanh (Player)</strong> ngay phía trên mỗi câu hỏi ở cột bên phải để nghe.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="w-1.5 h-1.5 rounded-full bg-gray-400 mt-2.5 mr-3 shrink-0"></span>
+                                <span class="leading-relaxed">Bạn sẽ nghe các câu mô tả tranh mẫu hoặc hội thoại. Nhiệm vụ của bạn là <strong>nghe và chép lại toàn bộ</strong> nội dung vào các ô trống.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="w-1.5 h-1.5 rounded-full bg-gray-400 mt-2.5 mr-3 shrink-0"></span>
+                                <span class="leading-relaxed">Hệ thống chấm điểm sẽ bỏ qua các lỗi nhỏ về giới từ (in, on, at...) và mạo từ (a, an, the). Tuy nhiên bạn vẫn nên cố gắng nghe chính xác nhé!</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="w-1.5 h-1.5 rounded-full bg-gray-400 mt-2.5 mr-3 shrink-0"></span>
+                                <span class="leading-relaxed">Khi đã hoàn tất, nhấn <strong class="text-[#c2410c]">"Nộp và Chấm điểm"</strong> để kiểm tra đáp án và xem bản dịch.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>`;
+
+        // Hàm tạo nội dung trắc nghiệm điền từ chung cho các Tab
+        const generateQuizContent = (idPrefix, title, questions) => {
+            let questionsHTML = '';
+            questions.forEach(q => {
+                let optionsHTML = '';
+                q.options.forEach(opt => {
+                    // Tự động tách "(A)" và phần chữ đi kèm (nếu có, ví dụ "In", "My")
+                    let letter = opt.label;
+                    let prefix = "";
+                    const match = opt.label.match(/^(\([A-C]\))\s*(.*)$/);
+                    if (match) {
+                        letter = match[1];
+                        prefix = match[2];
+                    }
+
+                    if (opt.isStatic) {
+                        optionsHTML += `
+                            <div class="w-full mt-4 answer-row relative">
+                                <div class="flex items-center w-full">
+                                    <span class="text-[17px] font-medium text-gray-800 w-[35px] shrink-0">${letter}</span>
+                                    <span class="text-[17px] font-medium text-gray-900">${prefix ? prefix + ' ' : ''}${opt.text}</span>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        optionsHTML += `
+                            <div class="w-full mt-4 answer-row relative">
+                                <div class="flex items-center w-full">
+                                    <span class="text-[17px] font-medium text-gray-800 w-[35px] shrink-0">${letter}</span>
+                                    ${prefix ? `<span class="text-[17px] font-medium text-gray-900 mr-2">${prefix}</span>` : ''}
+                                    <input id="${idPrefix}-q${q.num}-${opt.id}" type="text" class="flex-1 border-b-[2px] border-indigo-200/80 px-2 py-1 focus:outline-none focus:border-[#5850ec] focus:ring-0 text-gray-900 transition-all text-[17px] font-medium bg-transparent"/>
+                                    ${opt.suffix ? `<span class="text-[17px] font-medium text-gray-900 ml-2 shrink-0">${opt.suffix}</span>` : ''}
+                                </div>
+                                <div id="feedback-${idPrefix}-q${q.num}-${opt.id}" class="text-[14px] mt-1 pl-[35px] hidden font-medium animate-fade-in"></div>
+                            </div>
+                        `;
+                    }
+                });
+
+                // TỰ ĐỘNG XỬ LÝ LINK DROPBOX ĐỂ PHÁT TRỰC TIẾP TRÊN WEB
+                let finalAudioUrl = q.audio_url || '';
+                if (finalAudioUrl.includes('dropbox.com')) {
+                    finalAudioUrl = finalAudioUrl.replace('www.dropbox.com', 'dl.dropboxusercontent.com');
+                }
+
+                const audioId = `${idPrefix}-audio-${q.num}`;
+
+                questionsHTML += `
+                    <div class="mb-10 bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+                        <!-- HEADER QUESTION -->
+                        <div class="px-7 py-5 border-b border-gray-100">
+                            <h3 class="text-[#d97706] font-bold text-[16px] tracking-wide uppercase">Question ${q.num}</h3>
+                        </div>
+
+                        <div class="p-7">
+                            <!-- AUDIO PLAYER BLOCK -->
+                            <div class="bg-[#f8f9fa] rounded-2xl p-5 mb-8 border border-gray-100/50">
+                                <!-- NATIVE AUDIO (HIDDEN) -->
+                                <audio id="${audioId}" src="${finalAudioUrl}" preload="metadata" ontimeupdate="updateProgress('${audioId}')"></audio>
+                                
+                                <!-- CUSTOM INDIGO PLAYER -->
+                                <div class="flex items-center gap-4 bg-white border border-gray-200 rounded-xl px-4 py-2.5 w-full">
+                                    <!-- Play/Pause -->
+                                    <button onclick="togglePlay('${audioId}')" class="shrink-0 flex items-center justify-center text-[#5850ec] hover:text-[#4f46e5] transition-colors focus:outline-none">
+                                        <svg id="icon-play-${audioId}" class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                        <svg id="icon-pause-${audioId}" class="w-7 h-7 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                                    </button>
+
+                                    <!-- Current Time / Duration -->
+                                    <div class="text-[15px] text-gray-800 font-medium tabular-nums shrink-0">
+                                        <span id="current-${audioId}">0:00</span> <span class="text-gray-400 mx-0.5">/</span> <span id="duration-${audioId}">0:00</span>
+                                    </div>
+
+                                    <!-- Progress Track -->
+                                    <div class="relative flex-1 flex items-center group cursor-pointer h-6" onclick="seekAudio(event, '${audioId}')">
+                                        <div class="absolute w-full h-1.5 bg-gray-200 rounded-full overflow-hidden pointer-events-none">
+                                            <div id="progress-${audioId}" class="h-full bg-[#5850ec] w-0 transition-all duration-100 ease-linear pointer-events-none"></div>
+                                        </div>
+                                        <!-- Thumb -->
+                                        <div id="thumb-${audioId}" class="absolute h-3.5 w-3.5 bg-[#5850ec] rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none" style="left: 0%; transform: translateX(-50%);"></div>
+                                    </div>
+
+                                    <!-- Icons (Volume & Options) -->
+                                    <div class="flex items-center gap-3 shrink-0 text-gray-700">
+                                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                                    </div>
+                                </div>
+                                
+                                <!-- Bảng điều khiển tốc độ -->
+                                <div class="flex items-center gap-3 mt-4 px-2 justify-start">
+                                    <span class="border border-gray-300 rounded px-3 py-1.5 text-[12px] font-bold text-gray-500 uppercase tracking-wide bg-white shadow-sm">Tốc độ</span>
+                                    <button onclick="changeAudioSpeed('${audioId}', 1.0, this)" class="speed-btn active bg-[#5850ec] text-white px-6 py-1.5 rounded-full font-semibold text-[14px] transition-all shadow-sm">Chuẩn</button>
+                                    <button onclick="changeAudioSpeed('${audioId}', 0.8, this)" class="speed-btn bg-gray-100 text-gray-600 hover:bg-gray-200 px-6 py-1.5 rounded-full font-medium text-[14px] transition-all">0.8x</button>
+                                    <button onclick="changeAudioSpeed('${audioId}', 0.6, this)" class="speed-btn bg-gray-100 text-gray-600 hover:bg-gray-200 px-6 py-1.5 rounded-full font-medium text-[14px] transition-all">0.6x</button>
+                                </div>
+                            </div>
+                            
+                            <!-- NỘI DUNG CÂU HỎI -->
+                            <div class="w-full">
+                                <div class="w-full mb-6 answer-row relative">
+                                    <div class="flex items-center w-full">
+                                        <span class="text-[18px] font-bold text-gray-900 mr-3 whitespace-nowrap min-w-[35px]">${q.q_prefix}</span>
+                                        <input id="${idPrefix}-q${q.num}-main" type="text" class="flex-1 border-b-[2px] border-[#fde68a] px-2 py-1.5 focus:outline-none focus:border-[#d97706] text-gray-900 transition-all text-[17px] font-medium bg-transparent"/>
+                                        <span class="text-[18px] font-bold text-gray-900 ml-3 shrink-0">${q.q_suffix}</span>
+                                    </div>
+                                    <div id="feedback-${idPrefix}-q${q.num}-main" class="text-[14px] mt-1 pl-[45px] hidden font-medium animate-fade-in"></div>
+                                </div>
+                                <div class="space-y-1 pl-4 sm:pl-[47px]">
+                                    ${optionsHTML}
+                                </div>
+                            </div>
+                            
+                            <!-- BẢN DỊCH (ẨN TRƯỚC KHI NỘP BÀI) -->
+                            <div id="translation-${idPrefix}-q${q.num}" class="mt-8 pt-5 border-t border-gray-100 hidden animate-fade-in">
+                                <h4 class="text-[14.5px] font-bold text-[#c2410c] mb-3 flex items-center gap-1.5 uppercase tracking-wide">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg>
+                                    Bản dịch tham khảo
+                                </h4>
+                                <div class="bg-orange-50/50 rounded-xl p-5 text-[15.5px] text-gray-700 leading-relaxed space-y-2 border border-orange-100/60 shadow-sm">
+                                    <p class="font-bold text-[#b45309] mb-3 pb-2 border-b border-orange-200/50">Nội dung: ${q.translation.main}</p>
+                                    <p><span class="font-medium mr-1">(A)</span> ${q.translation.A}</p>
+                                    <p><span class="font-medium mr-1">(B)</span> ${q.translation.B}</p>
+                                    <p><span class="font-medium mr-1">(C)</span> ${q.translation.C}</p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                `;
+            });
+
+            return `
+                <div class="p-6 bg-white min-h-full relative">
+                    <div class="mb-6 border-b border-gray-200 pb-3 flex justify-between items-center">
+                        <div class="flex items-center text-slate-500 font-bold text-[14px] tracking-wide uppercase">
+                            <svg class="w-5 h-5 mr-2 text-[#5850ec]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                            </svg>
+                            ${title}
+                        </div>
+                        <div id="score-display-${idPrefix}" class="hidden bg-green-100 text-green-800 px-4 py-1.5 rounded-full font-bold text-[14px] border border-green-200">
+                            Điểm: 0/0
+                        </div>
+                    </div>
+
+                    ${questionsHTML}
+                </div>`;
+        };
+
+        // --- DỮ LIỆU CÂU HỎI MẪU (Thay thế nội dung Audio/Câu hỏi ở đây) ---
+        const questionsTab1 = [
+            {
+                num: 1, 
+                audio_url: "https://www.dropbox.com/scl/fi/omkm0q5434zk57o3aypyn/B10.L1.S1_1.mp4?rlkey=avplzo3pmuecz1mbtpmcl46gc&st=49gkxrmp&raw=1", // ⬅️ DÁN LINK DROPBOX VÀO ĐÂY (Giữa 2 dấu ngoặc kép)
+                q_prefix: "(1) Why should we", q_suffix: "carefully?",
+                options: [ 
+                    { label: "(A) To", id: "optA", suffix: "." }, 
+                    { label: "(B) At the", id: "optB", suffix: "." }, 
+                    { label: "(C) During", id: "optC", suffix: "." } 
+                ],
+                translation: { main: "Tại sao chúng ta nên đánh giá kết quả khảo sát cẩn thận?", A: "Để cải thiện hiệu suất.", B: "Tại cửa hàng bán lẻ mới.", C: "Trong suốt quá trình đi làm hàng ngày của anh ấy." }
+            },
+            {
+                num: 2, 
+                audio_url: "https://www.dropbox.com/scl/fi/hrenpz3l0jsryk66ju96e/B10.L1.S1_2.mp4?rlkey=7xp62wsmjzr3xjgo7di9iail5&st=zqdc1ckk&raw=1", // ⬅️ DÁN LINK DROPBOX VÀO ĐÂY
+                q_prefix: "(2) How long should", q_suffix: "?",
+                options: [ 
+                    { label: "(A) For", id: "optA", suffix: "." }, 
+                    { label: "(B)", id: "optB", suffix: "." }, 
+                    { label: "(C) Because", id: "optC", suffix: "." } 
+                ],
+                translation: { main: "Chúng ta nên đặt phòng họp trong bao lâu?", A: "Khoảng ít nhất hai giờ.", B: "Phía sau lối vào nhà ga.", C: "Bởi vì các số liệu đã thay đổi." }
+            },
+            {
+                num: 3, 
+                audio_url: "https://www.dropbox.com/scl/fi/pdox5v5kkcsyw0rm6lrye/B10.L1.S1_3.mp3?rlkey=9w0ieu65urwwepw1fw1g2q07f&st=bwelh6wn&raw=1", // ⬅️ DÁN LINK DROPBOX VÀO ĐÂY
+                q_prefix: "(3) How should", q_suffix: "?",
+                options: [ 
+                    { label: "(A) They should", id: "optA", suffix: "directly." }, 
+                    { label: "(B)", id: "optB", suffix: "near city hall." }, 
+                    { label: "(C) Since", id: "optC", suffix: "." } 
+                ],
+                translation: { main: "Nhân viên nên yêu cầu thêm chi tiết như thế nào?", A: "Họ nên liên hệ trực tiếp với giám đốc.", B: "Tại trạm dừng gần tòa thị chính.", C: "Kể từ khi không gian bán lẻ mở cửa." }
+            },
+            {
+                num: 4, 
+                audio_url: "https://www.dropbox.com/scl/fi/8gyjw0jhcch681q23inyc/B10.L1.S1_4.mp4?rlkey=ax5onhds90ydzpy23xyh0oqg3&st=g1e6v33h&raw=1", // ⬅️ DÁN LINK DROPBOX VÀO ĐÂY
+                q_prefix: "(4) How can we", q_suffix: "?",
+                options: [ 
+                    { label: "(A) By", id: "optA", suffix: "." }, 
+                    { label: "(B)", id: "optB", suffix: "." }, 
+                    { label: "(C) In", id: "optC", suffix: "." } 
+                ],
+                translation: { main: "Làm sao chúng ta có thể đo lường sự hài lòng của khách hàng?", A: "Bằng cách tiến hành một cuộc khảo sát.", B: "Muộn nhất vào tối nay.", C: "Trong văn phòng." }
+            },
+            {
+                num: 5, 
+                audio_url: "https://www.dropbox.com/scl/fi/76y648ka33bsw8ow6ev2x/B10.L1.S1_5.mp4?rlkey=yl8hight5qz4uds7w3hl6vvlw&st=rryboc9n&raw=1", // ⬅️ DÁN LINK DROPBOX VÀO ĐÂY
+                q_prefix: "(5) How long has Mr. Lee", q_suffix: "?",
+                options: [ 
+                    { label: "(A)", id: "optA", suffix: "." }, 
+                    { label: "(B) To", id: "optB", suffix: "." }, 
+                    { label: "(C) Because the", id: "optC", suffix: "." } 
+                ],
+                translation: { main: "Ông Lee đã làm việc cho công ty bao lâu rồi?", A: "Khoảng gần mười năm.", B: "Để mua sắm nội thất văn phòng.", C: "Bởi vì dự báo không chính xác." }
+            }
+        ];
+
+        const questionsTab2 = [
+            {
+                num: 1, 
+                audio_url: "https://www.dropbox.com/scl/fi/j83z3znq341xws21uo7ag/B10.L1.S2_1.mp4?rlkey=uyh8v858tqm4vkf26i6f2ikld&st=d5ns1560&raw=1", // ⬅️ DÁN LINK DROPBOX VÀO ĐÂY
+                q_prefix: "(1) Why was", q_suffix: "?",
+                options: [ 
+                    { label: "(A)", id: "optA", suffix: "." }, 
+                    { label: "(B)", id: "optB", suffix: "." }, 
+                    { label: "(C)", id: "optC", suffix: "." } 
+                ],
+                translation: { main: "Tại sao buổi phỏng vấn bị hoãn?", A: "Giám đốc đến muộn.", B: "Đối diện nhà ga.", C: "Kể từ khi chiến dịch bắt đầu." }
+            },
+            {
+                num: 2, 
+                audio_url: "https://www.dropbox.com/scl/fi/2c8uu0nk0ldy7c61yv1fi/B10.L1.S2_2.mp4?rlkey=32wb9ghrpq56rx1c8vrlmtqy5&st=9ajrkm2m&raw=1", // ⬅️ DÁN LINK DROPBOX VÀO ĐÂY
+                q_prefix: "(2) How do", q_suffix: "?",
+                options: [ 
+                    { label: "(A) By", id: "optA", suffix: "." }, 
+                    { isStatic: true, label: "(B)", text: "Since I was young." }, 
+                    { label: "(C) To", id: "optC", suffix: "." } 
+                ],
+                translation: { main: "Nhân viên thường đi làm bằng cách nào?", A: "Bằng tàu hỏa hoặc xe buýt.", B: "Từ khi tôi còn trẻ.", C: "Để đánh giá các con số." }
+            },
+            {
+                num: 3, 
+                audio_url: "https://www.dropbox.com/scl/fi/roumal68ygob7kg16c8e2/B10.L1.S2_3.mp4?rlkey=pjfn7in89dnfjh8zr76rkwhba&st=6mhdd8hl&raw=1", // ⬅️ DÁN LINK DROPBOX VÀO ĐÂY
+                q_prefix: "(3) How has the", q_suffix: "?",
+                options: [ 
+                    { label: "(A) Through", id: "optA", suffix: "." }, 
+                    { label: "(B)", id: "optB", suffix: "." }, 
+                    { label: "(C)", id: "optC", suffix: "." } 
+                ],
+                translation: { main: "Công ty đã quảng bá sản phẩm mới của mình như thế nào?", A: "Thông qua một chiến dịch trực tuyến.", B: "Lúc nào đó vào tháng tới.", C: "Muộn nhất là vào tuần tới." }
+            },
+            {
+                num: 4, 
+                audio_url: "https://www.dropbox.com/scl/fi/ys1eo75zyd67zvrbxdnuh/B10.L1.S2_4.mp3?rlkey=iwr21e5o1u2tl7ljjuauk0cdx&st=odq1a2ko&raw=1", // ⬅️ DÁN LINK DROPBOX VÀO ĐÂY
+                q_prefix: "(4) How did", q_suffix: "?",
+                options: [ 
+                    { label: "(A) By", id: "optA", suffix: "." }, 
+                    { label: "(B) Since", id: "optB", suffix: "." }, 
+                    { label: "(C) At", id: "optC", suffix: "." } 
+                ],
+                translation: { main: "Công ty đã đánh giá mức độ hài lòng của nhân viên như thế nào?", A: "Bằng cách tiến hành một cuộc khảo sát.", B: "Kể từ khi không gian được cải tạo.", C: "Muộn nhất là vào thứ Sáu." }
+            },
+            {
+                num: 5, 
+                audio_url: "https://www.dropbox.com/scl/fi/4g58ykvrt75wbufwxg49v/B10.L1.S2_5.mp4?rlkey=2ty0xe0r15d2hg5aarsoqwyz2&st=xvrre37f&raw=1", // ⬅️ DÁN LINK DROPBOX VÀO ĐÂY
+                q_prefix: "(5) Why did the", q_suffix: "?",
+                options: [ 
+                    { label: "(A) The", id: "optA", suffix: "." }, 
+                    { label: "(B) In", id: "optB", suffix: "." }, 
+                    { label: "(C) For", id: "optC", suffix: "." } 
+                ],
+                translation: { main: "Tại sao công ty lại dời lịch phỏng vấn?", A: "Quản lý bị trễ chuyến bay.", B: "Ở hàng thứ hai.", C: "Cho kết quả khảo sát." }
+            }
+        ];
+
+        const questionsTab3 = [
+            {
+                num: 1, 
+                audio_url: "https://www.dropbox.com/scl/fi/uo64vgscnwml4ubzs8oru/B10.L1.S3_1.mp4?rlkey=khlwan3e1jmler8p2qbso1zgi&st=qvzkob89&raw=1", // ⬅️ DÁN LINK DROPBOX VÀO ĐÂY
+                q_prefix: "(1) How will", q_suffix: "?",
+                options: [ 
+                    { label: "(A) By", id: "optA", suffix: "." }, 
+                    { label: "(B) Since", id: "optB", suffix: "." }, 
+                    { label: "(C) It", id: "optC", suffix: "." } 
+                ],
+                translation: { main: "Làm thế nào khách hàng sẽ nhận được xác nhận?", A: "Bằng điện thoại hoặc email.", B: "Từ đầu tháng Ba.", C: "Sẽ không mất quá hai ngày." }
+            },
+            {
+                num: 2, 
+                audio_url: "https://www.dropbox.com/scl/fi/pvs80aap4mlb2qc8s6ztk/B10.L1.S3_2.mp3?rlkey=ri0cck12t96dfddt9wg4rmd92&st=np8iidnr&raw=1", // ⬅️ DÁN LINK DROPBOX VÀO ĐÂY
+                q_prefix: "(2) How long", q_suffix: "?",
+                options: [ 
+                    { label: "(A) For", id: "optA", suffix: "." }, 
+                    { label: "(B) To", id: "optB", suffix: "." }, 
+                    { label: "(C) Because", id: "optC", suffix: "." } 
+                ],
+                translation: { main: "Đội ngũ đã làm việc trong dự án xây dựng bao lâu?", A: "Trong 3 tháng.", B: "Để đặt thêm không gian bán lẻ.", C: "Bởi vì tôi đã không đến buổi hội thảo." }
+            },
+            {
+                num: 3, 
+                audio_url: "https://www.dropbox.com/scl/fi/er2quzvpilpu0kpeba84e/B10.L1.S3_3.mp4?rlkey=m1p2joo2p9z6p8j6rf1fihgfd&st=t93alfue&raw=1", // ⬅️ DÁN LINK DROPBOX VÀO ĐÂY
+                q_prefix: "(3) How has", q_suffix: "?",
+                options: [ 
+                    { label: "(A) By", id: "optA", suffix: "." }, 
+                    { label: "(B) It’s", id: "optB", suffix: "." }, 
+                    { label: "(C)", id: "optC", suffix: "near the counter." } 
+                ],
+                translation: { main: "Công ty đã cải thiện hiệu suất như thế nào?", A: "Bằng cách áp dụng các biện pháp mới.", B: "Đó là một ý tưởng tuyệt vời.", C: "Ở hàng trên cùng gần quầy." }
+            },
+            {
+                num: 4, 
+                audio_url: "https://www.dropbox.com/scl/fi/vp9b00cwo9e72xdf19lwx/B10.L1.S3_4.mp3?rlkey=p0scb8a9oc5o4mp0voezyskod&st=uxdfchr2&raw=1", // ⬅️ DÁN LINK DROPBOX VÀO ĐÂY
+                q_prefix: "(4) Why did Ms. Green", q_suffix: "?",
+                options: [ 
+                    { label: "(A)", id: "optA", suffix: "." }, 
+                    { label: "(B)", id: "optB", suffix: "near the garage." }, 
+                    { label: "(C) I", id: "optC", suffix: "." } 
+                ],
+                translation: { main: "Tại sao cô Green lại trả lại văn phòng phẩm?", A: "Một vài món đồ đã bị hỏng.", B: "Tại điểm dừng gần gara.", C: "Tôi sẽ cố gắng hết sức." }
+            },
+            {
+                num: 5, 
+                audio_url: "https://www.dropbox.com/scl/fi/70kz4w2xp6ni8ce36b0rg/B10.L1.S3_5.mp3?rlkey=pz27otwbokyeou4t3klu6ykjb&st=y4o0rl5d&raw=1", // ⬅️ DÁN LINK DROPBOX VÀO ĐÂY
+                q_prefix: "(5) How will", q_suffix: "?",
+                options: [ 
+                    { label: "(A) By", id: "optA", suffix: "." }, 
+                    { label: "(B) Since", id: "optB", suffix: "." }, 
+                    { label: "(C) At", id: "optC", suffix: "." } 
+                ],
+                translation: { main: "Nhân viên sẽ đăng ký chương trình đào tạo như thế nào?", A: "Bằng cách liên hệ với quản lý của họ.", B: "Vì các số liệu không rõ ràng.", C: "Muộn nhất là trong buổi lễ." }
+            }
+        ];
+
+        // --- TABS DATA ---
+        const TABS_DATA = [
+            {
+                id: 'speaking1', label: 'Bài nghe 1', title: 'TOEIC PRACTICE 1', subtitle: 'SAMPLE ANSWER DICTATION',
+                leftContent: sharedLeftContent,
+                rightContent: generateQuizContent('speaking1', 'BÀI TẬP ĐIỀN TỪ (TEST 1)', questionsTab1)
+            },
+            {
+                id: 'speaking2', label: 'Bài nghe 2', title: 'TOEIC PRACTICE 2', subtitle: 'SAMPLE ANSWER DICTATION',
+                leftContent: sharedLeftContent,
+                rightContent: generateQuizContent('speaking2', 'BÀI TẬP ĐIỀN TỪ (TEST 2)', questionsTab2)
+            },
+            {
+                id: 'speaking3', label: 'Bài nghe 3', title: 'TOEIC PRACTICE 3', subtitle: 'SAMPLE ANSWER DICTATION',
+                leftContent: sharedLeftContent,
+                rightContent: generateQuizContent('speaking3', 'BÀI TẬP ĐIỀN TỪ (TEST 3)', questionsTab3)
+            }
+        ];
+
+        // --- BỘ NHỚ TẠM & LOCAL STORAGE ---
+        
+        // State lưu trữ dữ liệu các ô nhập liệu TRONG PHIÊN LÀM VIỆC (không lưu LocalStorage)
+        window.quizInputs = {};
+
+        // Local Storage chỉ dành riêng cho Ghi chú (đã đổi key cho Speaking Part 2)
+        const NOTES_STORAGE_KEY = 'toeic_speaking_notes';
+        
+        function loadNotes() {
+            const savedNote = localStorage.getItem(NOTES_STORAGE_KEY);
+            const noteEl = document.getElementById('user-notes');
+            if (savedNote && noteEl) {
+                noteEl.value = savedNote;
+            }
+        }
+
+        document.addEventListener('input', (e) => {
+            if (e.target.id === 'user-notes') {
+                // Chỉ lưu Note vào LocalStorage
+                localStorage.setItem(NOTES_STORAGE_KEY, e.target.value);
+            } else if (e.target.tagName === 'INPUT' && e.target.type === 'text') {
+                // Lưu dữ liệu bài làm vào bộ nhớ tạm (không lưu LocalStorage)
+                window.quizInputs[e.target.id] = e.target.value;
+            }
+        });
+
+        function restoreQuizInputs() {
+            for (const [id, value] of Object.entries(window.quizInputs)) {
+                const el = document.getElementById(id);
+                if (el) el.value = value;
+            }
+        }
+
+        // --- RENDER ---
+        function renderApp() {
+            tabsContainer.innerHTML = TABS_DATA.map(tab => {
+                const isActive = tab.id === activeTabId;
+                const baseClass = "whitespace-nowrap px-6 py-2.5 rounded-full text-[17px] font-semibold transition-all duration-200 cursor-pointer";
+                const activeClass = isActive 
+                    ? "bg-[#5850ec] text-white shadow-md" 
+                    : "bg-white text-[#5850ec] border border-gray-200";
+                return `<button onclick="switchTab('${tab.id}')" class="${baseClass} ${activeClass}">${tab.label}</button>`;
+            }).join('');
+
+            const activeTabData = TABS_DATA.find(tab => tab.id === activeTabId);
+            headerTitle.textContent = activeTabData.title;
+            headerSubtitle.textContent = activeTabData.subtitle;
+
+            leftPanel.innerHTML = activeTabData.leftContent;
+            rightPanel.innerHTML = activeTabData.rightContent;
+
+            leftPanel.style.width = `${splitRatio}%`;
+            rightPanel.style.width = `${100 - splitRatio}%`;
+
+            setTimeout(() => {
+                // Khởi tạo thời lượng cho các file audio mới render
+                document.querySelectorAll('audio').forEach(audio => {
+                    const setDur = () => {
+                        const durEl = document.getElementById(`duration-${audio.id}`);
+                        if(durEl) durEl.textContent = formatTime(audio.duration);
+                    };
+                    if (audio.readyState >= 1) {
+                        setDur();
+                    } else {
+                        audio.addEventListener('loadedmetadata', setDur);
+                    }
+                });
+
+                restoreQuizInputs();
+                
+                // Nếu đã nộp bài, tự động render lại màu chấm điểm và khóa input khi chuyển tab
+                if (window.isGraded) {
+                    applyVisualGradingToCurrentTab();
+                    
+                    const footerScoreDisplay = document.getElementById('footer-score-display');
+                    if (footerScoreDisplay) {
+                        footerScoreDisplay.classList.remove('hidden');
+                        footerScoreDisplay.classList.add('flex');
+                    }
+                } else {
+                    const footerScoreDisplay = document.getElementById('footer-score-display');
+                    if (footerScoreDisplay) {
+                        footerScoreDisplay.classList.add('hidden');
+                        footerScoreDisplay.classList.remove('flex');
+                    }
+                }
+            }, 0);
+        }
+
+        window.switchTab = function(id) {
+            // Dừng tất cả audio đang phát trước khi chuyển tab
+            document.querySelectorAll('audio').forEach(a => a.pause());
+            activeTabId = id;
+            renderApp();
+        };
+
+        // --- CUSTOM AUDIO PLAYER LOGIC ---
+        window.formatTime = function(seconds) {
+            if (isNaN(seconds) || !isFinite(seconds)) return "0:00";
+            const m = Math.floor(seconds / 60);
+            const s = Math.floor(seconds % 60);
+            return m + ':' + (s < 10 ? '0' : '') + s;
+        };
+
+        window.togglePlay = function(id) {
+            const audio = document.getElementById(id);
+            if (!audio) return;
+            const playIcon = document.getElementById(`icon-play-${id}`);
+            const pauseIcon = document.getElementById(`icon-pause-${id}`);
+            
+            // Tạm dừng các audio khác đang phát
+            document.querySelectorAll('audio').forEach(a => {
+                if(a.id !== id && !a.paused) {
+                    a.pause();
+                    const pIcon = document.getElementById(`icon-play-${a.id}`);
+                    const psIcon = document.getElementById(`icon-pause-${a.id}`);
+                    if(pIcon) pIcon.classList.remove('hidden');
+                    if(psIcon) psIcon.classList.add('hidden');
+                }
+            });
+
+            if (audio.paused) {
+                audio.play();
+                if(playIcon) playIcon.classList.add('hidden');
+                if(pauseIcon) pauseIcon.classList.remove('hidden');
+            } else {
+                audio.pause();
+                if(playIcon) playIcon.classList.remove('hidden');
+                if(pauseIcon) pauseIcon.classList.add('hidden');
+            }
+        };
+
+        window.updateProgress = function(id) {
+            const audio = document.getElementById(id);
+            if (!audio) return; 
+            
+            const currentEl = document.getElementById(`current-${id}`);
+            const progressEl = document.getElementById(`progress-${id}`);
+            const thumbEl = document.getElementById(`thumb-${id}`);
+            const durationEl = document.getElementById(`duration-${id}`);
+            
+            if (currentEl) currentEl.textContent = formatTime(audio.currentTime);
+            
+            // Cập nhật lại duration nếu metadata load trễ
+            if (durationEl && audio.duration && durationEl.textContent === "0:00") {
+                 durationEl.textContent = formatTime(audio.duration);
+            }
+            
+            if (progressEl && audio.duration) {
+                const percent = (audio.currentTime / audio.duration) * 100;
+                progressEl.style.width = `${percent}%`;
+                if(thumbEl) thumbEl.style.left = `${percent}%`;
+            }
+
+            if (audio.ended) {
+                const playIcon = document.getElementById(`icon-play-${id}`);
+                const pauseIcon = document.getElementById(`icon-pause-${id}`);
+                if(playIcon) playIcon.classList.remove('hidden');
+                if(pauseIcon) pauseIcon.classList.add('hidden');
+                if (progressEl) progressEl.style.width = `100%`;
+                if (thumbEl) thumbEl.style.left = `100%`;
+            }
+        };
+
+        window.seekAudio = function(e, id) {
+            const audio = document.getElementById(id);
+            if (!audio || !audio.duration) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            let clickX = e.clientX - rect.left;
+            clickX = Math.max(0, Math.min(clickX, rect.width));
+            audio.currentTime = (clickX / rect.width) * audio.duration;
+        };
+
+        // --- ĐIỀU CHỈNH TỐC ĐỘ AUDIO ---
+        window.changeAudioSpeed = function(audioId, speed, btnEl) {
+            const audio = document.getElementById(audioId);
+            if (audio) {
+                audio.playbackRate = speed;
+            }
+            
+            // Cập nhật giao diện nút
+            const container = btnEl.parentElement;
+            const buttons = container.querySelectorAll('.speed-btn');
+            
+            buttons.forEach(btn => {
+                btn.className = 'speed-btn bg-gray-100 text-gray-600 hover:bg-gray-200 px-5 py-1.5 rounded-full font-medium text-[14px] transition-colors';
+            });
+            
+            btnEl.className = 'speed-btn active bg-[#5850ec] text-white px-5 py-1.5 rounded-full font-semibold text-[14px] transition-colors shadow-sm';
+        };
+
+        // --- RESIZER LOGIC ---
+        let isDragging = false;
+        function updateRatio(clientX) {
+            const containerRect = mainContainer.getBoundingClientRect();
+            let newRatio = ((clientX - containerRect.left) / containerRect.width) * 100;
+            if (newRatio < 20) newRatio = 20;
+            if (newRatio > 80) newRatio = 80;
+            splitRatio = newRatio;
+            leftPanel.style.width = `${splitRatio}%`;
+            rightPanel.style.width = `${100 - splitRatio}%`;
+        }
+
+        function onMouseMove(e) { if (isDragging) updateRatio(e.clientX); }
+        function onTouchMove(e) { if (isDragging) updateRatio(e.touches[0].clientX); }
+        function onMouseUp() {
+            if (isDragging) {
+                isDragging = false;
+                document.body.classList.remove('no-select');
+                document.body.style.cursor = '';
+                resizer.classList.remove('bg-gray-100');
+                document.getElementById('resizer-line').classList.remove('bg-[#5850ec]');
+                document.getElementById('resizer-handle').classList.remove('border-[#5850ec]');
+                document.getElementById('resizer-icon').setAttribute('stroke', '#64748B');
+            }
+        }
+
+        resizer.addEventListener('mousedown', () => {
+            isDragging = true;
+            document.body.classList.add('no-select');
+            document.body.style.cursor = 'col-resize';
+            resizer.classList.add('bg-gray-100');
+            document.getElementById('resizer-line').classList.add('bg-[#5850ec]');
+            document.getElementById('resizer-handle').classList.add('border-[#5850ec]');
+            document.getElementById('resizer-icon').setAttribute('stroke', '#5850ec');
+        });
+
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+
+        // --- ĐÓNG MODAL ---
+        window.closeModal = function() {
+            document.getElementById('ai-modal').classList.add('hidden');
+        };
+
+        window.showModalMessage = function(msg) {
+            const modal = document.getElementById('ai-modal');
+            const content = document.getElementById('ai-modal-content');
+            modal.classList.remove('hidden');
+            content.innerHTML = `<div class="font-medium text-center text-[17px]">${msg}</div>`;
+        };
+
+        // --- ĐÓNG / MỞ KHUNG NOTE ---
+        window.toggleNotePanel = function() {
+            const panel = document.getElementById('note-panel');
+            const overlay = document.getElementById('note-overlay');
+            
+            if (panel.classList.contains('translate-x-full')) {
+                // Mở panel
+                panel.classList.remove('translate-x-full');
+                if(overlay) overlay.classList.remove('hidden');
+            } else {
+                // Đóng panel
+                panel.classList.add('translate-x-full');
+                if(overlay) overlay.classList.add('hidden');
+            }
+        };
+
+        // --- DATABASE ĐÁP ÁN CHÍNH XÁC ---
+        const ANSWER_KEYS = {
+            'speaking1': {
+                'q1-main': 'evaluate the survey results', 'q1-optA': 'improve efficiency', 'q1-optB': 'new retail store', 'q1-optC': 'his daily commute',
+                'q2-main': 'we reserve the meeting room', 'q2-optA': 'at least two hours', 'q2-optB': 'Behind the station entrance', 'q2-optC': 'the figures changed',
+                'q3-main': 'employees ask for additional details', 'q3-optA': 'contact the director', 'q3-optB': 'At the stop', 'q3-optC': 'the retail space opened',
+                'q4-main': 'measure customer satisfaction', 'q4-optA': 'conducting a survey', 'q4-optB': 'At the latest this evening', 'q4-optC': 'the office',
+                'q5-main': 'worked for the company', 'q5-optA': 'For nearly ten years', 'q5-optB': 'purchase office furniture', 'q5-optC': 'forecast was inaccurate'
+            },
+            'speaking2': {
+                'q1-main': 'the interview delayed', 'q1-optA': 'The director arrived late', 'q1-optB': 'Across from the train station', 'q1-optC': 'Since the campaign started',
+                'q2-main': 'employees usually commute to work', 'q2-optA': 'train or bus', 'q2-optC': 'evaluate the figures',
+                'q3-main': 'company promoted its new product', 'q3-optA': 'an online campaign', 'q3-optB': 'Sometime next month', 'q3-optC': 'At the latest next week',
+                'q4-main': 'the company evaluate employee satisfaction', 'q4-optA': 'conducting a survey', 'q4-optB': 'the space was renovated', 'q4-optC': 'the latest on Friday',
+                'q5-main': 'company reschedule the interview', 'q5-optA': 'manager had a flight delay', 'q5-optB': 'the second row', 'q5-optC': 'the survey results'
+            },
+            'speaking3': {
+                'q1-main': 'customers receive the confirmation', 'q1-optA': 'phone or email', 'q1-optB': 'early March', 'q1-optC': 'should not take more than two days',
+                'q2-main': 'has the crew worked on the construction project', 'q2-optA': '3 months', 'q2-optB': 'reserve more retail space', 'q2-optC': 'I did not come to the seminar',
+                'q3-main': 'the company improved efficiency', 'q3-optA': 'implementing new measures', 'q3-optB': 'a great idea', 'q3-optC': 'In the top row',
+                'q4-main': 'return the office supplies', 'q4-optA': 'Some items have broken down', 'q4-optB': 'At the stop', 'q4-optC': 'will try my best',
+                'q5-main': 'employees sign up for the training program', 'q5-optA': 'contacting their managers', 'q5-optB': 'the figures were not clear', 'q5-optC': 'the latest during the ceremony'
+            }
+        };
+
+        // --- CHẤM ĐIỂM LOCAL (TỨC THÌ TẤT CẢ CÁC TAB) ---
+        
+        // Biến toàn cục theo dõi trạng thái chấm điểm
+        window.isGraded = false;
+        window.globalScore = { correct: 0, total: 0 };
+        window.tabScores = { 'speaking1': {correct: 0, total: 0}, 'speaking2': {correct: 0, total: 0}, 'speaking3': {correct: 0, total: 0} };
+
+        // Hàm helper chung
+        const minorWords = ['a', 'an', 'the', 'in', 'on', 'at', 'for', 'about', 'during', 'to', 'with', 'of', 'and', 'is', 'are', 'am', 'was', 'were'];
+        const normalize = (text) => text.toLowerCase().replace(/[.,?!]/g, '').trim();
+        
+        // THUẬT TOÁN SO SÁNH CHÂM CHƯỚC (Cho qua s/es/ed/giới từ)
+        function compareWords(uw, ew) {
+            if (uw === ew) return { match: true, note: null };
+            
+            const uwClean = uw.replace(/[-']/g, '');
+            const ewClean = ew.replace(/[-']/g, '');
+            
+            if (uwClean === ewClean) {
+                if (ew.includes('-') && !uw.includes('-')) return { match: true, note: `Thiếu dấu gạch nối ở từ "<b>${ew}</b>"` };
+                if (ew.includes("'s") && !uw.includes("'s")) return { match: true, note: `Thiếu dấu phẩy sở hữu cách "'s" ở từ "<b>${ew}</b>"` };
+                if (ew.includes("'") && !uw.includes("'")) return { match: true, note: `Thiếu dấu phẩy ở từ "<b>${ew}</b>"` };
+                return { match: true, note: null };
+            }
+
+            if (ew.endsWith("'s") && uw === ew.replace(/'s$/, '')) {
+                return { match: true, note: `Thiếu sở hữu cách "'s" ở từ "<b>${ew}</b>"` };
+            }
+
+            if (ewClean === uwClean + 's') {
+                if (ew.endsWith("'s")) return { match: true, note: `Thiếu sở hữu cách "'s" ở từ "<b>${ew}</b>"` };
+                return { match: true, note: `Thiếu 's' ở từ "<b>${ew}</b>"` };
+            }
+            if (ewClean === uwClean + 'es') return { match: true, note: `Thiếu 'es' ở từ "<b>${ew}</b>"` };
+            if (ewClean === uwClean + 'd') return { match: true, note: `Thiếu 'd' ở từ "<b>${ew}</b>"` };
+            if (ewClean === uwClean + 'ed') return { match: true, note: `Thiếu 'ed' ở từ "<b>${ew}</b>"` };
+            
+            if (uwClean === ewClean + 's' || uwClean === ewClean + 'es') return { match: true, note: `Dư 's/es' so với từ "<b>${ew}</b>"` };
+            if (uwClean === ewClean + 'd' || uwClean === ewClean + 'ed') return { match: true, note: `Dư 'd/ed' so với từ "<b>${ew}</b>"` };
+
+            return { match: false, note: null };
+        }
+
+        function evaluateAnswer(userVal, expectedVal) {
+            if (!userVal.trim()) return { isCorrect: false, isPerfect: false, notes: [] };
+
+            const cleanRe = /[.,?!]/g;
+            const uWords = userVal.toLowerCase().replace(cleanRe, '').split(/\s+/).filter(w=>w);
+            const eWords = expectedVal.toLowerCase().replace(cleanRe, '').split(/\s+/).filter(w=>w);
+
+            if (uWords.join(' ') === eWords.join(' ')) {
+                return { isCorrect: true, isPerfect: true, notes: [] };
+            }
+
+            let uMatched = new Array(uWords.length).fill(false);
+            let eMatched = new Array(eWords.length).fill(false);
+            let notes = [];
+
+            for (let i = 0; i < uWords.length; i++) {
+                for (let j = 0; j < eWords.length; j++) {
+                    if (!uMatched[i] && !eMatched[j]) {
+                        const res = compareWords(uWords[i], eWords[j]);
+                        if (res.match) {
+                            uMatched[i] = true;
+                            eMatched[j] = true;
+                            if (res.note && !notes.includes(res.note)) notes.push(res.note);
+                            break;
+                        }
+                    }
+                }
+            }
+
+            let allNonMinorMatched = true;
+            let missedExpectedMinors = [];
+            let wrongUserMinors = [];
+
+            for (let j = 0; j < eWords.length; j++) {
+                if (!eMatched[j]) {
+                    if (!minorWords.includes(eWords[j].replace(/[-']/g, ''))) {
+                        allNonMinorMatched = false; 
+                    } else {
+                        missedExpectedMinors.push(eWords[j]);
+                    }
+                }
+            }
+
+            for (let i = 0; i < uWords.length; i++) {
+                if (!uMatched[i]) {
+                    if (!minorWords.includes(uWords[i].replace(/[-']/g, ''))) {
+                        allNonMinorMatched = false; 
+                    } else {
+                        wrongUserMinors.push(uWords[i]);
+                    }
+                }
+            }
+
+            if (!allNonMinorMatched) {
+                return { isCorrect: false, isPerfect: false, notes: [] };
+            }
+
+            if (missedExpectedMinors.length > 0 || wrongUserMinors.length > 0) {
+                notes.push(`Sai/Thiếu giới từ (Đáp án chuẩn: "<b>${expectedVal}</b>")`);
+            }
+
+            return { isCorrect: true, isPerfect: notes.length === 0, notes: notes };
+        }
+
+        const analyzeError = (userText, expectedText) => {
+            const uWords = normalize(userText).split(/\s+/).filter(w=>w);
+            const eWords = normalize(expectedText).split(/\s+/).filter(w=>w);
+
+            let explanations = [];
+            let eWordsMatched = new Array(eWords.length).fill(false);
+            let uWordsMatched = new Array(uWords.length).fill(false);
+
+            for (let i = 0; i < uWords.length; i++) {
+                for (let j = 0; j < eWords.length; j++) {
+                    if (!uWordsMatched[i] && !eWordsMatched[j] && uWords[i] === eWords[j]) {
+                        uWordsMatched[i] = true;
+                        eWordsMatched[j] = true;
+                        break;
+                    }
+                }
+            }
+
+            for (let i = 0; i < uWords.length; i++) {
+                if (uWordsMatched[i]) continue;
+                
+                let foundPartialMatch = false;
+                for (let j = 0; j < eWords.length; j++) {
+                    if (eWordsMatched[j]) continue;
+
+                    const uW = uWords[i];
+                    const eW = eWords[j];
+
+                    if (eW.startsWith(uW) && uW.length >= 3) {
+                        explanations.push(`Từ "<b>${uW}</b>" thiếu phần "<b>${eW.slice(uW.length)}</b>".`);
+                        eWordsMatched[j] = true;
+                        foundPartialMatch = true;
+                        break;
+                    } else if (uW.startsWith(eW) && eW.length >= 3) {
+                        explanations.push(`Từ "<b>${uW}</b>" thừa phần "<b>${uW.slice(eW.length)}</b>".`);
+                        eWordsMatched[j] = true;
+                        foundPartialMatch = true;
+                        break;
+                    } else if (eW.endsWith(uW) && uW.length >= 3) {
+                        explanations.push(`Từ "<b>${uW}</b>" thiếu phần đầu "<b>${eW.slice(0, eW.length - uW.length)}</b>".`);
+                        eWordsMatched[j] = true;
+                        foundPartialMatch = true;
+                        break;
+                    }
+                }
+
+                if (!foundPartialMatch && !minorWords.includes(uWords[i])) {
+                    explanations.push(`Nghe sai từ "<b>${uWords[i]}</b>".`);
+                }
+            }
+
+            let missingWords = [];
+            for (let j = 0; j < eWords.length; j++) {
+                if (!eWordsMatched[j] && !minorWords.includes(eWords[j])) {
+                    missingWords.push(eWords[j]);
+                }
+            }
+            
+            if (missingWords.length > 0) {
+                explanations.push(`Thiếu từ: <b>${missingWords.join(', ')}</b>.`);
+            }
+
+            const expText = explanations.length > 0 ? explanations.join(' ') : "Câu trả lời chưa chính xác.";
+            return `<div class="mb-1 text-[#ea580c]"><span class="mr-1">💡</span> Lỗi: ${expText}</div> Đáp án đúng: <span class="font-bold text-red-600">${expectedText}</span>`;
+        };
+
+        // HÀM XỬ LÝ CHÍNH: Chấm toàn bộ web
+        window.submitAllWork = function(isReviewMode = false) {
+            const studentNameInput = document.getElementById('student-name');
+            const studentName = studentNameInput.value.trim();
+            const submitBtn = document.querySelector('button[onclick="submitAllWork()"]');
+            
+            if (!studentName) {
+                showModalMessage("⚠️ Vui lòng nhập họ và tên của bạn trước khi nộp bài!");
+                return;
+            }
+
+            if (!isReviewMode) {
+                submitBtn.innerHTML = `
+                    <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    Đang chấm & Gửi kết quả...`;
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-80', 'cursor-not-allowed');
+            }
+
+            window.isGraded = true;
+            let globalTotalBlanks = 0;
+            let globalCorrectCount = 0;
+            let emailDetailsHtml = ""; // Chuỗi HTML gom lỗi sai để gửi email
+
+            document.querySelectorAll('input[type="text"]').forEach(input => {
+                if(input.id && input.id !== 'student-name') {
+                    window.quizInputs[input.id] = input.value;
+                }
+            });
+
+            Object.keys(ANSWER_KEYS).forEach(tabId => {
+                const keys = ANSWER_KEYS[tabId];
+                let tabTotal = 0;
+                let tabCorrect = 0;
+                let tabErrorsHtml = "";
+
+                // Cập nhật vòng lặp đến 20 để sẵn sàng chấm lên tới 20 bài (chỉ duyệt những câu có trong ANSWER_KEYS)
+                for (let i = 1; i <= 20; i++) {
+                    const inputs = ['main', 'optA', 'optB', 'optC'];
+                    
+                    // Kiểm tra xem câu hỏi có tồn tại không trước khi chấm
+                    let questionHasKeys = false;
+                    inputs.forEach(inputType => {
+                        if (keys[`q${i}-${inputType}`]) questionHasKeys = true;
+                    });
+                    if (!questionHasKeys) continue;
+
+                    let qErrorsHtml = "";
+
+                    inputs.forEach(inputType => {
+                        const key = `q${i}-${inputType}`;
+                        if (!keys[key]) return; 
+                        
+                        tabTotal++;
+                        globalTotalBlanks++;
+                        
+                        const expectedVal = keys[key];
+                        const inputId = `${tabId}-q${i}-${inputType}`;
+                        const userVal = (window.quizInputs[inputId] || "").trim();
+                        
+                        const evaluation = evaluateAnswer(userVal, expectedVal);
+
+                        if (evaluation.isCorrect) {
+                            tabCorrect++;
+                            globalCorrectCount++;
+                        } else {
+                            qErrorsHtml += `<li><b>${inputType === 'main' ? 'Câu hỏi' : 'Đáp án ' + inputType.replace('opt', '')}:</b> Học viên điền "<span style="color:#ef4444">${userVal || 'Bỏ trống'}</span>" -> Đáp án đúng: "<span style="color:#16a34a">${expectedVal}</span>"</li>`;
+                        }
+                    });
+                    
+                    if (qErrorsHtml !== "") {
+                        tabErrorsHtml += `<p style="margin-bottom: 5px; font-weight: bold;">Question ${i}:</p><ul style="margin-top:0;">${qErrorsHtml}</ul>`;
+                    }
+                }
+                
+                if(tabErrorsHtml !== "") {
+                    emailDetailsHtml += `<h4 style="color:#5850ec; border-bottom: 1px solid #ccc; padding-bottom: 5px; margin-top: 20px;">${TABS_DATA.find(t=>t.id===tabId).label}</h4>${tabErrorsHtml}`;
+                }
+                
+                window.tabScores[tabId] = { correct: tabCorrect, total: tabTotal };
+            });
+
+            window.globalScore = { correct: globalCorrectCount, total: globalTotalBlanks };
+            const finalScoreText = `${window.globalScore.correct}/${window.globalScore.total}`;
+
+            applyVisualGradingToCurrentTab();
+            
+            const footerScoreDisplay = document.getElementById('footer-score-display');
+            const footerScoreText = document.getElementById('footer-score-text');
+            if (footerScoreDisplay && footerScoreText) {
+                footerScoreText.textContent = finalScoreText;
+                footerScoreDisplay.classList.remove('hidden');
+                footerScoreDisplay.classList.add('flex', 'animate-fade-in');
+            }
+
+            const rightPanel = document.getElementById('right-panel');
+            rightPanel.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            if (!isReviewMode) {
+                // 1. Tạo Link để giáo viên xem lại
+                const submissionData = {
+                    name: studentName,
+                    inputs: window.quizInputs
+                };
+                
+                // Mã hóa dữ liệu bài làm thành base64
+                const encodedData = btoa(unescape(encodeURIComponent(JSON.stringify(submissionData))));
+                const baseUrl = window.location.href.split('#')[0];
+                const reviewLink = `${baseUrl}#review=${encodedData}`;
+                
+                if(emailDetailsHtml === "") emailDetailsHtml = "<p>Tuyệt vời! Học viên đạt điểm tuyệt đối không sai câu nào.</p>";
+
+                // 2. Gửi dữ liệu qua Google Script
+                fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', // Dùng no-cors để tránh lỗi chính sách CORS của trình duyệt với GAS
+                    headers: {
+                        'Content-Type': 'text/plain', // GAS xử lý text/plain tốt hơn với POST
+                    },
+                    body: JSON.stringify({
+                        studentName: studentName,
+                        score: finalScoreText,
+                        reviewLink: reviewLink,
+                        details: emailDetailsHtml
+                    })
+                }).then(() => {
+                    submitBtn.innerHTML = "Nộp và Chấm điểm";
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('opacity-80', 'cursor-not-allowed');
+                    showModalMessage(`🎉 <b>Nộp bài thành công!</b><br><br>Hệ thống đã chấm điểm xong. Điểm của bạn là: <b><span class="text-green-600">${finalScoreText}</span></b>.<br>Kết quả chi tiết đã được gửi tới Giáo viên.`);
+                }).catch((error) => {
+                    console.error('Error:', error);
+                    submitBtn.innerHTML = "Nộp và Chấm điểm";
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('opacity-80', 'cursor-not-allowed');
+                    showModalMessage(`⚠️ <b>Đã chấm điểm!</b> (Điểm: ${finalScoreText})<br>Tuy nhiên có lỗi xảy ra khi gửi Email cho giáo viên. Vui lòng chụp màn hình kết quả lại nhé.`);
+                });
+            }
+        };
+
+        // HÀM RENDER ĐIỂM: Vẽ lên màu đỏ/xanh cho các thẻ input của Tab hiện tại
+        window.applyVisualGradingToCurrentTab = function() {
+            if (!window.isGraded) return;
+
+            const prefix = activeTabId;
+            const currentKeys = ANSWER_KEYS[prefix];
+            
+            // Cập nhật vòng lặp đến 20 để tự động map style với số lượng câu thực tế
+            for (let i = 1; i <= 20; i++) {
+                const inputs = ['main', 'optA', 'optB', 'optC'];
+                let questionExists = false;
+                inputs.forEach(inputType => {
+                    if (currentKeys[`q${i}-${inputType}`]) questionExists = true;
+                });
+                if (!questionExists) continue;
+
+                inputs.forEach(inputType => {
+                    const inputId = `${prefix}-q${i}-${inputType}`;
+                    const inputEl = document.getElementById(inputId);
+                    const feedbackEl = document.getElementById(`feedback-${inputId}`);
+                    
+                    if (!inputEl || !feedbackEl) return;
+                    
+                    const key = `q${i}-${inputType}`;
+                    if (!currentKeys[key]) return;
+                    
+                    const expectedVal = currentKeys[key];
+                    const userVal = inputEl.value.trim();
+                    
+                    inputEl.readOnly = true;
+                    if(document.activeElement === inputEl) inputEl.blur();
+
+                    const evaluation = evaluateAnswer(userVal, expectedVal);
+
+                    inputEl.className = inputEl.className.replace(/border-green-500|border-red-500|border-orange-500|text-green-[0-9]+|text-red-[0-9]+/g, '').trim();
+                    inputEl.classList.remove('font-bold', 'bg-red-50/50', 'bg-green-50/50');
+                    feedbackEl.className = 'text-[14px] mt-1 pl-[113px] hidden font-medium animate-fade-in flex-wrap items-start';
+                    if (inputType === 'main') {
+                        feedbackEl.classList.replace('pl-[113px]', 'pl-[45px]');
+                    }
+                    
+                    if (userVal === "") {
+                        inputEl.classList.add('border-red-500', 'bg-red-50/50');
+                        feedbackEl.innerHTML = `<span class="text-red-500 font-bold mr-1">✗ Bỏ trống.</span> Đáp án đúng: <span class="text-red-600 font-bold">${expectedVal}</span>`;
+                        feedbackEl.classList.add('text-red-500');
+                        feedbackEl.classList.remove('hidden');
+                    } else if (evaluation.isCorrect && evaluation.isPerfect) {
+                        inputEl.classList.add('border-green-500', 'text-green-700', 'font-bold', 'bg-green-50/50');
+                        feedbackEl.innerHTML = `<span class="text-green-600 flex items-center gap-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Chính xác tuyệt đối!</span>`;
+                        feedbackEl.classList.remove('hidden');
+                    } else if (evaluation.isCorrect && !evaluation.isPerfect) {
+                        inputEl.classList.add('border-green-500', 'text-green-700', 'font-bold', 'bg-green-50/50');
+                        let notesStr = evaluation.notes.join(', ');
+                        feedbackEl.innerHTML = `<span class="text-green-600 flex items-center gap-1 inline-flex shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Được tính đúng!</span> <span class="text-[#ea580c] text-[13.5px] ml-2 italic inline-block leading-snug">(Châm chước: ${notesStr})</span>`;
+                        feedbackEl.classList.remove('hidden');
+                    } else {
+                        inputEl.classList.add('border-red-500', 'text-red-600', 'bg-red-50/50');
+                        feedbackEl.innerHTML = analyzeError(userVal, expectedVal);
+                        feedbackEl.classList.add('text-gray-700'); 
+                        feedbackEl.classList.remove('hidden');
+                    }
+                });
+                
+                // MỞ KHÓA BẢN DỊCH HIỂN THỊ
+                const translationEl = document.getElementById(`translation-${prefix}-q${i}`);
+                if (translationEl) {
+                    translationEl.classList.remove('hidden');
+                }
+            }
+
+            const scoreDisplay = document.getElementById(`score-display-${prefix}`);
+            if (scoreDisplay) {
+                const scores = window.tabScores[prefix];
+                scoreDisplay.textContent = `Điểm phần này: ${scores.correct}/${scores.total}`;
+                scoreDisplay.classList.remove('hidden');
+            }
+        };
+
+        // --- INITIAL SETUP ---
+        loadNotes();
+        // --- INITIAL RENDER ---
+        
+        // KIỂM TRA XEM CÓ PHẢI ĐANG MỞ TỪ LINK "REVIEW" TRONG EMAIL KHÔNG
+        window.onload = function() {
+            const hash = window.location.hash;
+            if (hash && hash.startsWith('#review=')) {
+                try {
+                    const encodedString = hash.replace('#review=', '');
+                    const decodedData = JSON.parse(decodeURIComponent(escape(atob(encodedString))));
+                    
+                    // Nạp dữ liệu học viên
+                    const studentNameInput = document.getElementById('student-name');
+                    studentNameInput.value = decodedData.name;
+                    studentNameInput.readOnly = true;
+                    studentNameInput.classList.add('bg-gray-100');
+                    
+                    window.quizInputs = decodedData.inputs;
+                    
+                    // Render app trước
+                    renderApp();
+                    
+                    // Ẩn nút Nộp bài vì đang ở chế độ xem
+                    const submitBtn = document.querySelector('button[onclick="submitAllWork()"]');
+                    if(submitBtn) {
+                        submitBtn.style.display = 'none';
+                    }
+                    
+                    // Gọi hàm chấm điểm nhưng bật cờ isReviewMode = true để KHÔNG gửi mail lại
+                    setTimeout(() => {
+                        submitAllWork(true); 
+                        showModalMessage(`👀 <b>Chế độ xem lại bài làm</b><br><br>Đang hiển thị bài nộp của học viên: <b class="text-orange-600">${decodedData.name}</b>`);
+                    }, 500);
+
+                } catch (e) {
+                    console.error("Lỗi khi khôi phục bài làm từ link", e);
+                    showModalMessage("⚠️ Không thể khôi phục bài làm từ đường link này. Link có thể bị hỏng.");
+                    renderApp();
+                }
+            } else {
+                renderApp();
+            }
+        };
+
+    </script>
+</body>
+</html>
